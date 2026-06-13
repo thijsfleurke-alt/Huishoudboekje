@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huishoudboekje Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #333; max-width: 900px; margin: 0 auto; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        h1, h2 { color: var(--primary); margin-top: 0; }
+        label { font-weight: 600; display: block; margin: 15px 0 5px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 2; background: var(--accent); color: white; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button.undo { background: var(--danger); flex: 1; }
+        button:hover { opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #fdfdfd; font-size: 14px; text-transform: uppercase; color: #7f8c8d; }
+        .total-row { font-weight: bold; background: #f1f4f6; }
+        
+        /* Collapsible List Styles */
+        details { margin-bottom: 15px; background: #fff; border: 1px solid #e1e8ed; border-radius: 8px; overflow: hidden; }
+        summary { padding: 15px; background: #f1f4f6; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; outline: none; }
+        summary:hover { background: #e8ecf1; }
+        details > table { margin-top: 0; border-top: 1px solid #eee; }
+        details > table th { background: white; }
+        
+        /* Bar Chart Styles */
+        .chart-container { margin-top: 30px; display: flex; align-items: flex-end; gap: 15px; height: 300px; border-left: 2px solid #ccc; border-bottom: 2px solid #ccc; padding: 20px 10px 0; position: relative; }
+        .bar-group { flex: 1; display: flex; flex-direction: column-reverse; position: relative; min-width: 60px; }
+        .bar-segment { width: 100%; transition: height 0.3s; position: relative; }
+        .bar-segment:hover::after { content: attr(data-label); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; white-space: nowrap; z-index: 10; }
+        .bar-total { position: absolute; top: -25px; width: 100%; text-align: center; font-weight: bold; font-size: 12px; }
+        .bar-label { position: absolute; bottom: -25px; width: 100%; text-align: center; font-size: 11px; color: #7f8c8d; }
+        .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 40px; justify-content: center; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+        .color-box { width: 12px; height: 12px; border-radius: 2px; }
+
+        /* Line Chart Container */
+        .line-chart-container { position: relative; height: 400px; width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>Mijn Huishoudboekje</h1>
+
+    <div class="card">
+        <h2>Nieuwe Kost Toevoegen</h2>
+        <form id="expense-form">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Bedrag (€)</label>
+                    <input type="number" id="amount" step="0.01" required placeholder="0.00">
+                </div>
+                <div>
+                    <label>Datum</label>
+                    <input type="date" id="date" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Categorie</label>
+                    <select id="category" required></select>
+                </div>
+                <div>
+                    <label>Ingegeven door</label>
+                    <select id="user" required>
+                        <option value="Dirk">Dirk</option>
+                        <option value="Hilde">Hilde</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="new-cat-div" style="display:none; margin-top:10px;">
+                <label>Naam nieuwe categorie</label>
+                <input type="text" id="new-category" placeholder="Naam nieuwe categorie...">
+            </div>
+
+            <label>Beschrijving / Omschrijving</label>
+            <input type="text" id="description" placeholder="Bv. Colruyt, tankbeurt, bakker, herstelling...">
+
+            <div class="btn-group">
+                <button type="submit">Kost Opslaan</button>
+                <button type="button" class="undo" onclick="undoLast()">Laatste wissen</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Alle Transacties</h2>
+        <div id="transactions-container"></div>
+    </div>
+
+    <div class="card">
+        <h2>Maandelijks Overzicht</h2>
+        <table id="monthly-table">
+            <thead><tr><th>Maand</th><th>Verdeling per Categorie</th><th>Totaal per Maand</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        
+        <div id="chart" class="chart-container"></div>
+        <div id="legend" class="legend"></div>
+    </div>
+
+    <div class="card">
+        <h2>Jaarlijks Overzicht per Categorie</h2>
+        <table id="yearly-table">
+            <thead><tr><th>Jaar</th><th>Categorie</th><th>Bedrag</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Evolutie per Categorie (Tijdlijn)</h2>
+        <div class="line-chart-container">
+            <canvas id="evolutionChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem('expenses_v4')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories_v4')) || ["Boodschappen", "Hobby's", "Horeca-bezoek", "Auto"];
+        const colors = ["#3498db", "#2ecc71", "#e67e22", "#9b59b6", "#f1c40f", "#e74c3c", "#1abc9c"];
+        let evolutionChartInstance = null; // Variabele om de lijngrafiek in op te slaan
+
+        const catSelect = document.getElementById('category');
+        document.getElementById('date').valueAsDate = new Date();
+
+        function init() {
+            updateDropdown();
+            renderAll();
+        }
+
+        function updateDropdown() {
+            catSelect.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            catSelect.innerHTML += `<option value="nieuw">+ Nieuwe categorie...</option>`;
+        }
+
+        catSelect.onchange = () => {
+            document.getElementById('new-cat-div').style.display = catSelect.value === 'nieuw' ? 'block' : 'none';
+        };
+
+        document.getElementById('expense-form').onsubmit = (e) => {
+            e.preventDefault();
+            let cat = catSelect.value;
+            if(cat === 'nieuw') {
+                cat = document.getElementById('new-category').value.trim();
+                if(cat && !categories.includes(cat)) {
+                    categories.push(cat);
+                    localStorage.setItem('categories_v4', JSON.stringify(categories));
+                }
+            }
+            expenses.push({
+                amount: parseFloat(document.getElementById('amount').value),
+                date: document.getElementById('date').value,
+                category: cat,
+                user: document.getElementById('user').value,
+                description: document.getElementById('description').value.trim(),
+                timestamp: Date.now()
+            });
+            saveAndRender();
+            
+            const currentUser = document.getElementById('user').value;
+            e.target.reset();
+            document.getElementById('user').value = currentUser;
+            document.getElementById('date').valueAsDate = new Date();
+            updateDropdown();
+            document.getElementById('new-cat-div').style.display = 'none';
+        };
+
+        function undoLast() {
+            if(expenses.length > 0) {
+                if(confirm("Laatste invoer definitief verwijderen?")) {
+                    expenses.pop();
+                    saveAndRender();
+                }
+            } else {
+                alert("Er zijn geen ingaves om te wissen.");
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('expenses_v4', JSON.stringify(expenses));
+            renderAll();
+        }
+
+        function renderAll() {
+            const monthlyData = {};
+            const yearlyData = {};
+            
+            expenses.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(exp => {
+                const d = new Date(exp.date);
+                const mKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+                const yKey = `${d.getFullYear()}`;
+                
+                if(!monthlyData[mKey]) monthlyData[mKey] = { total: 0, cats: {} };
+                monthlyData[mKey].total += exp.amount;
+                monthlyData[mKey].cats[exp.category] = (monthlyData[mKey].cats[exp.category] || 0) + exp.amount;
+
+                if(!yearlyData[yKey]) yearlyData[yKey] = {};
+                yearlyData[yKey][exp.category] = (yearlyData[yKey][exp.category] || 0) + exp.amount;
+            });
+
+            renderTransactionsList();
+            renderMonthlyTable(monthlyData);
+            renderYearlyTable(yearlyData);
+            renderBarChart(monthlyData);
+            renderEvolutionChart(monthlyData); // Nieuwe functie aanroep
+        }
+
+        function renderTransactionsList() {
+            const container = document.getElementById('transactions-container');
+            container.innerHTML = '';
+
+            if (expenses.length === 0) {
+                container.innerHTML = '<p style="color:#999; text-align:center;">Nog geen ingaves aanwezig.</p>';
+                return;
+            }
+
+            const groupedByMonth = {};
+            const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedExpenses.forEach(exp => {
+                const d = new Date(exp.date);
+                const monthName = d.toLocaleString('nl-NL', { month: 'long', year: 'numeric' });
+                const sortKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+
+                if (!groupedByMonth[sortKey]) {
+                    groupedByMonth[sortKey] = { label: monthName, total: 0, items: [] };
+                }
+                groupedByMonth[sortKey].items.push(exp);
+                groupedByMonth[sortKey].total += exp.amount;
+            });
+
+            const sortedMonths = Object.keys(groupedByMonth).sort().reverse();
+
+            sortedMonths.forEach((monthKey, index) => {
+                const group = groupedByMonth[monthKey];
+                
+                const details = document.createElement('details');
+                if (index === 0) details.open = true;
+
+                const summary = document.createElement('summary');
+                summary.innerHTML = `
+                    <span>${group.label.charAt(0).toUpperCase() + group.label.slice(1)}</span>
+                    <span style="color:var(--primary);">Totaal: € ${group.total.toFixed(2)}</span>
+                `;
+                details.appendChild(summary);
+
+                const table = document.createElement('table');
+                let tableHTML = `
+                    <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Categorie</th>
+                            <th>Beschrijving</th>
+                            <th>Bedrag</th>
+                            <th>Door</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+                
+                group.items.forEach(exp => {
+                    const desc = exp.description ? exp.description : '-';
+                    tableHTML += `
+                        <tr>
+                            <td>${exp.date}</td>
+                            <td>${exp.category}</td>
+                            <td style="color:#555; font-style: ${exp.description ? 'normal' : 'italic'};">${desc}</td>
+                            <td>€ ${exp.amount.toFixed(2)}</td>
+                            <td><span style="font-weight:600; color:#7f8c8d;">${exp.user || 'Dirk'}</span></td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `</tbody>`;
+                table.innerHTML = tableHTML;
+                details.appendChild(table);
+
+                container.appendChild(details);
+            });
+        }
+
+        function renderMonthlyTable(data) {
+            const tbody = document.querySelector('#monthly-table tbody');
+            tbody.innerHTML = '';
+            Object.keys(data).sort().reverse().forEach(m => {
+                const catDetails = Object.entries(data[m].cats).map(([c, v]) => `${c}: €${v.toFixed(2)}`).join('<br>');
+                tbody.innerHTML += `<tr><td>${m}</td><td style="font-size:12px">${catDetails}</td><td class="total-row">€ ${data[m].total.toFixed(2)}</td></tr>`;
+            });
+        }
+
+        function renderYearlyTable(data) {
+            const tbody = document.querySelector('#yearly-table tbody');
+            tbody.innerHTML = '';
+            Object.keys(data).sort().reverse().forEach(y => {
+                Object.entries(data[y]).forEach(([c, v]) => {
+                    tbody.innerHTML += `<tr><td>${y}</td><td>${c}</td><td>€ ${v.toFixed(2)}</td></tr>`;
+                });
+            });
+        }
+
+        function renderBarChart(data) {
+            const chart = document.getElementById('chart');
+            const legend = document.getElementById('legend');
+            chart.innerHTML = '';
+            legend.innerHTML = '';
+
+            const last6Months = Object.keys(data).sort().slice(-6);
+            if(last6Months.length === 0) {
+                chart.style.display = 'none';
+                return;
+            }
+            chart.style.display = 'flex';
+            
+            const maxVal = Math.max(...last6Months.map(m => data[m].total), 100);
+
+            categories.forEach((cat, i) => {
+                legend.innerHTML += `<div class="legend-item"><div class="color-box" style="background:${colors[i % colors.length]}"></div>${cat}</div>`;
+            });
+
+            last6Months.forEach(m => {
+                const group = document.createElement('div');
+                group.className = 'bar-group';
+                
+                Object.entries(data[m].cats).forEach(([cat, val]) => {
+                    const h = (val / maxVal) * 230; 
+                    const segment = document.createElement('div');
+                    segment.className = 'bar-segment';
+                    segment.style.height = h + 'px';
+                    segment.style.background = colors[categories.indexOf(cat) % colors.length];
+                    segment.setAttribute('data-label', `${cat}: €${val.toFixed(2)}`);
+                    group.appendChild(segment);
+                });
+
+                group.innerHTML += `<div class="bar-total">€${data[m].total.toFixed(0)}</div>`;
+                group.innerHTML += `<div class="bar-label">${m}</div>`;
+                chart.appendChild(group);
+            });
+        }
+
+        // Nieuwe functie voor de lijn grafiek (Chart.js)
+        function renderEvolutionChart(monthlyData) {
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+            
+            // Haal alle unieke maanden op en sorteer chronologisch (oud naar nieuw)
+            const sortedMonths = Object.keys(monthlyData).sort();
+            
+            if (sortedMonths.length === 0) return;
+
+            // Bereid de datasets voor (één lijn per categorie)
+            const datasets = categories.map((cat, index) => {
+                return {
+                    label: cat,
+                    // Zoek per maand het bedrag van deze categorie op (of 0 als er geen kosten zijn)
+                    data: sortedMonths.map(month => monthlyData[month].cats[cat] || 0),
+                    borderColor: colors[index % colors.length],
+                    backgroundColor: colors[index % colors.length],
+                    borderWidth: 2,
+                    tension: 0.3, // Zorgt voor soepele/gebogen lijnen
+                    fill: false,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                };
+            });
+
+            // Als er al een grafiek is getekend, vernietig deze dan eerst om overlap te voorkomen
+            if (evolutionChartInstance) {
+                evolutionChartInstance.destroy();
+            }
+
+            // Teken de nieuwe grafiek
+            evolutionChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedMonths,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += '€ ' + context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '€ ' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
