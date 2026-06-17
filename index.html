@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Huishoudboekje Pro</title>
+    <title>Huishoudboekje Cloud Pro</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -90,7 +90,7 @@
 
             <div class="btn-group">
                 <button type="submit">Kost Opslaan</button>
-                <button type="button" class="undo" onclick="undoLast()">Laatste wissen</button>
+                <button type="button" class="undo" id="undo-btn">Laatste wissen</button>
             </div>
         </form>
     </div>
@@ -126,19 +126,65 @@
         </div>
     </div>
 
-    <script>
-        let expenses = JSON.parse(localStorage.getItem('expenses_v4')) || [];
-        let categories = JSON.parse(localStorage.getItem('categories_v4')) || ["Boodschappen", "Hobby's", "Horeca-bezoek", "Auto"];
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Jouw specifieke web app's Firebase configuratie
+        const firebaseConfig = {
+            apiKey: "AIzaSyADvgY4kOydK8b7k_yQ7ZIpz-1Zyoh9S04",
+            authDomain: "apps-26402.firebaseapp.com",
+            databaseURL: "https://apps-26402-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "apps-26402",
+            storageBucket: "apps-26402.firebasestorage.app",
+            messagingSenderId: "401909070997",
+            appId: "1:401909070997:web:fcfb47df00925f952f6f9c",
+            measurementId: "G-E3XWXRJMVQ"
+        };
+
+        // Firebase initialiseren
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Database referenties definiëren
+        const expensesRef = ref(db, 'expenses');
+        const categoriesRef = ref(db, 'categories');
+
+        let expenses = [];
+        let categories = ["Boodschappen", "Hobby's", "Horeca-bezoek", "Auto"];
         const colors = ["#3498db", "#2ecc71", "#e67e22", "#9b59b6", "#f1c40f", "#e74c3c", "#1abc9c"];
-        let evolutionChartInstance = null; // Variabele om de lijngrafiek in op te slaan
+        let evolutionChartInstance = null;
 
         const catSelect = document.getElementById('category');
         document.getElementById('date').valueAsDate = new Date();
 
-        function init() {
+        // 1. LUISTEREN NAAR CATEGORIEËN IN DE CLOUD
+        onValue(categoriesRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data && Array.isArray(data)) {
+                categories = data;
+            } else {
+                // Als de cloud nog leeg is, zetten we de standaard waarden klaar in de cloud
+                set(categoriesRef, categories);
+            }
             updateDropdown();
+        });
+
+        // 2. LUISTEREN NAAR TRANSACTIES IN DE CLOUD (Real-time sync)
+        onValue(expensesRef, (snapshot) => {
+            const data = snapshot.val();
+            expenses = [];
+            if (data) {
+                // Firebase geeft objecten terug met unieke sleutels, we zetten dit om naar een bruikbare array
+                for (let key in data) {
+                    expenses.push({
+                        id: key, // De unieke cloud ID bewaren we om later te kunnen wissen
+                        ...data[key]
+                    });
+                }
+            }
             renderAll();
-        }
+        });
 
         function updateDropdown() {
             catSelect.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -156,18 +202,22 @@
                 cat = document.getElementById('new-category').value.trim();
                 if(cat && !categories.includes(cat)) {
                     categories.push(cat);
-                    localStorage.setItem('categories_v4', JSON.stringify(categories));
+                    // Sla de bijgewerkte categorieënlijst op in de cloud
+                    set(categoriesRef, categories);
                 }
             }
-            expenses.push({
+
+            const newExpense = {
                 amount: parseFloat(document.getElementById('amount').value),
                 date: document.getElementById('date').value,
                 category: cat,
                 user: document.getElementById('user').value,
                 description: document.getElementById('description').value.trim(),
                 timestamp: Date.now()
-            });
-            saveAndRender();
+            };
+
+            // Voeg de nieuwe kost direct toe aan de cloud database
+            push(expensesRef, newExpense);
             
             const currentUser = document.getElementById('user').value;
             e.target.reset();
@@ -177,21 +227,24 @@
             document.getElementById('new-cat-div').style.display = 'none';
         };
 
-        function undoLast() {
+        // Event listener koppelen aan de ongedaan knop
+        document.getElementById('undo-btn').onclick = () => {
             if(expenses.length > 0) {
-                if(confirm("Laatste invoer definitief verwijderen?")) {
-                    expenses.pop();
-                    saveAndRender();
+                if(confirm("Laatste invoer definitief verwijderen uit de cloud?")) {
+                    // Zoek de invoer met het allerhoogste tijdstip (meest recent toegevoegd)
+                    const sortedByTimestamp = [...expenses].sort((a, b) => b.timestamp - a.timestamp);
+                    const lastExpense = sortedByTimestamp[0];
+                    
+                    if (lastExpense && lastExpense.id) {
+                        // Verwijder dit specifieke item uit Firebase
+                        const itemRef = ref(db, `expenses/${lastExpense.id}`);
+                        remove(itemRef);
+                    }
                 }
             } else {
                 alert("Er zijn geen ingaves om te wissen.");
             }
-        }
-
-        function saveAndRender() {
-            localStorage.setItem('expenses_v4', JSON.stringify(expenses));
-            renderAll();
-        }
+        };
 
         function renderAll() {
             const monthlyData = {};
@@ -214,7 +267,7 @@
             renderMonthlyTable(monthlyData);
             renderYearlyTable(yearlyData);
             renderBarChart(monthlyData);
-            renderEvolutionChart(monthlyData); // Nieuwe functie aanroep
+            renderEvolutionChart(monthlyData);
         }
 
         function renderTransactionsList() {
@@ -222,7 +275,7 @@
             container.innerHTML = '';
 
             if (expenses.length === 0) {
-                container.innerHTML = '<p style="color:#999; text-align:center;">Nog geen ingaves aanwezig.</p>';
+                container.innerHTML = '<p style="color:#999; text-align:center;">Nog geen cloud-ingaves aanwezig.</p>';
                 return;
             }
 
@@ -349,37 +402,32 @@
             });
         }
 
-        // Nieuwe functie voor de lijn grafiek (Chart.js)
         function renderEvolutionChart(monthlyData) {
-            const ctx = document.getElementById('evolutionChart').getContext('2d');
-            
-            // Haal alle unieke maanden op en sorteer chronologisch (oud naar nieuw)
+            const canvasEl = document.getElementById('evolutionChart');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
             const sortedMonths = Object.keys(monthlyData).sort();
             
             if (sortedMonths.length === 0) return;
 
-            // Bereid de datasets voor (één lijn per categorie)
             const datasets = categories.map((cat, index) => {
                 return {
                     label: cat,
-                    // Zoek per maand het bedrag van deze categorie op (of 0 als er geen kosten zijn)
                     data: sortedMonths.map(month => monthlyData[month].cats[cat] || 0),
                     borderColor: colors[index % colors.length],
                     backgroundColor: colors[index % colors.length],
                     borderWidth: 2,
-                    tension: 0.3, // Zorgt voor soepele/gebogen lijnen
+                    tension: 0.3,
                     fill: false,
                     pointRadius: 4,
                     pointHoverRadius: 6
                 };
             });
 
-            // Als er al een grafiek is getekend, vernietig deze dan eerst om overlap te voorkomen
             if (evolutionChartInstance) {
                 evolutionChartInstance.destroy();
             }
 
-            // Teken de nieuwe grafiek
             evolutionChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -405,12 +453,8 @@
                             callbacks: {
                                 label: function(context) {
                                     let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.y !== null) {
-                                        label += '€ ' + context.parsed.y.toFixed(2);
-                                    }
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) label += '€ ' + context.parsed.y.toFixed(2);
                                     return label;
                                 }
                             }
@@ -420,17 +464,13 @@
                         y: {
                             beginAtZero: true,
                             ticks: {
-                                callback: function(value) {
-                                    return '€ ' + value;
-                                }
+                                callback: function(value) { return '€ ' + value; }
                             }
                         }
                     }
                 }
             });
         }
-
-        init();
     </script>
 </body>
 </html>
