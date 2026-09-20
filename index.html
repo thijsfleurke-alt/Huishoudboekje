@@ -9,43 +9,92 @@
         :root {
             --primary: #2c3e50;
             --accent: #3498db;
+            --success: #27ae60;
             --danger: #e74c3c;
+            --muted: #7f8c8d;
             --bg: #f8f9fa;
         }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #333; max-width: 900px; margin: 0 auto; padding: 20px; }
         .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
-        h1, h2 { color: var(--primary); margin-top: 0; }
+        h1, h2, h3 { color: var(--primary); margin-top: 0; }
+        h3 { margin-top: 20px; }
         label { font-weight: 600; display: block; margin: 15px 0 5px; }
         input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-group { display: flex; gap: 10px; margin-top: 20px; }
         button { flex: 2; background: var(--accent); color: white; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
-        button.undo { background: var(--danger); flex: 1; }
+        button.undo, button.danger { background: var(--danger); flex: 1; }
+        button.secondary { background: #7f8c8d; }
+        button.small { flex: none; padding: 8px 10px; font-size: 13px; }
+        button.category-link { width: auto; padding: 4px 0; background: transparent; color: var(--accent); text-align: left; font-size: inherit; }
+        button.category-link:hover { opacity: 1; text-decoration: underline; }
         button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.55; cursor: wait; }
+        .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .type-switch button { background: #dfe6e9; color: var(--primary); }
+        .type-switch button.active { background: var(--accent); color: white; }
+        .hidden { display: none !important; }
+        .help { color: var(--muted); font-size: 14px; line-height: 1.45; }
+        .status { display: none; margin-top: 15px; padding: 12px; border-radius: 6px; font-weight: 600; }
+        .status.ok { display: block; color: #176b3a; background: #eaf8f0; }
+        .status.error { display: block; color: #922b21; background: #fdecea; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-        th { background: #fdfdfd; font-size: 14px; text-transform: uppercase; color: #7f8c8d; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; }
+        th { background: #fdfdfd; font-size: 14px; text-transform: uppercase; color: var(--muted); }
         .total-row { font-weight: bold; background: #f1f4f6; }
-        
+        .yearly-detail-row td { padding: 0 12px 18px; background: #fafcfd; }
+        .yearly-detail-row table { margin-top: 8px; background: white; }
+        .yearly-month-details { margin: 10px 0; border-color: #e7ecef; }
+        .yearly-month-details summary { padding: 11px 13px; font-size: 14px; }
+        .yearly-month-details .table-wrap { padding: 0 10px 10px; }
+        .positive { color: var(--success); font-weight: bold; }
+        .negative { color: var(--danger); font-weight: bold; }
+        .badge { display: inline-block; padding: 2px 7px; margin-left: 5px; border-radius: 10px; background: #eaf2f8; color: #2471a3; font-size: 11px; font-weight: 700; }
+        .recurring-item { border: 1px solid #e1e8ed; border-radius: 8px; padding: 14px; margin-top: 10px; }
+        .recurring-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .recurring-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+        button.row-action { background: transparent; color: #607080; border: 1px solid #dfe5e9; padding: 6px 9px; font-size: 12px; font-weight: 600; }
+        button.row-action:hover { background: #f3f6f8; opacity: 1; }
+        button.row-action.delete { background: transparent; color: #9a5b56; border-color: transparent; }
+        button.row-action.delete:hover { background: #fdf1f0; color: var(--danger); }
+        dialog { width: min(560px, calc(100% - 30px)); border: none; border-radius: 12px; padding: 0; box-shadow: 0 15px 50px rgba(0,0,0,0.25); }
+        dialog::backdrop { background: rgba(30, 40, 50, 0.55); }
+        .dialog-content { padding: 22px; }
+
         /* Collapsible List Styles */
         details { margin-bottom: 15px; background: #fff; border: 1px solid #e1e8ed; border-radius: 8px; overflow: hidden; }
-        summary { padding: 15px; background: #f1f4f6; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; outline: none; }
+        summary { padding: 15px; background: #f1f4f6; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; gap: 15px; outline: none; }
         summary:hover { background: #e8ecf1; }
-        details > table { margin-top: 0; border-top: 1px solid #eee; }
-        details > table th { background: white; }
-        
+        details .month-section { padding: 0 12px 15px; }
+        details table { margin-top: 0; border-top: 1px solid #eee; }
+        details table th { background: white; }
+
         /* Bar Chart Styles */
-        .chart-container { margin-top: 30px; display: flex; align-items: flex-end; gap: 15px; height: 300px; border-left: 2px solid #ccc; border-bottom: 2px solid #ccc; padding: 20px 10px 0; position: relative; }
+        .chart-container { margin-top: 30px; display: flex; align-items: flex-end; gap: 15px; height: 300px; border-left: 2px solid #ccc; border-bottom: 2px solid #ccc; padding: 20px 10px 0; position: relative; overflow-x: auto; }
         .bar-group { flex: 1; display: flex; flex-direction: column-reverse; position: relative; min-width: 60px; }
         .bar-segment { width: 100%; transition: height 0.3s; position: relative; }
         .bar-segment:hover::after { content: attr(data-label); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; white-space: nowrap; z-index: 10; }
         .bar-total { position: absolute; top: -25px; width: 100%; text-align: center; font-weight: bold; font-size: 12px; }
-        .bar-label { position: absolute; bottom: -25px; width: 100%; text-align: center; font-size: 11px; color: #7f8c8d; }
+        .bar-label { position: absolute; bottom: -25px; width: 100%; text-align: center; font-size: 11px; color: var(--muted); }
         .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 40px; justify-content: center; }
         .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
         .color-box { width: 12px; height: 12px; border-radius: 2px; }
-
-        /* Line Chart Container */
         .line-chart-container { position: relative; height: 400px; width: 100%; margin-top: 20px; }
+
+        @media (max-width: 650px) {
+            body { padding: 10px; }
+            .card { padding: 16px; margin-bottom: 16px; }
+            .grid-2 { grid-template-columns: 1fr; gap: 0; }
+            .btn-group { flex-direction: column; }
+            button, button.undo { flex: none; width: 100%; }
+            .recurring-actions button { width: auto; }
+            .row-actions button { width: auto; }
+            th, td { padding: 9px; font-size: 13px; }
+            summary { flex-direction: column; gap: 5px; }
+            .line-chart-container { height: 320px; }
+        }
     </style>
 </head>
 <body>
@@ -53,84 +102,214 @@
     <h1>Mijn Huishoudboekje</h1>
 
     <div class="card">
-        <h2>Nieuwe Kost Toevoegen</h2>
+        <h2>Nieuwe transactie</h2>
+        <div class="type-switch">
+            <button type="button" id="show-expense-btn" class="active">Uitgave toevoegen</button>
+            <button type="button" id="show-income-btn">Inkomen toevoegen</button>
+        </div>
+
         <form id="expense-form">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <h3>Nieuwe kost toevoegen</h3>
+            <div class="grid-2">
                 <div>
-                    <label>Bedrag (€)</label>
-                    <input type="number" id="amount" step="0.01" required placeholder="0.00">
+                    <label for="amount">Bedrag (€)</label>
+                    <input type="number" id="amount" min="0.01" step="0.01" required placeholder="0.00">
                 </div>
                 <div>
-                    <label>Datum</label>
+                    <label for="date">Datum</label>
                     <input type="date" id="date" required>
                 </div>
             </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="grid-2">
                 <div>
-                    <label>Categorie</label>
+                    <label for="category">Categorie</label>
                     <select id="category" required></select>
                 </div>
                 <div>
-                    <label>Ingegeven door</label>
+                    <label for="user">Ingegeven door</label>
                     <select id="user" required>
                         <option value="Dirk">Dirk</option>
                         <option value="Hilde">Hilde</option>
                     </select>
                 </div>
             </div>
-
             <div id="new-cat-div" style="display:none; margin-top:10px;">
-                <label>Naam nieuwe categorie</label>
+                <label for="new-category">Naam nieuwe categorie</label>
                 <input type="text" id="new-category" placeholder="Naam nieuwe categorie...">
             </div>
-
-            <label>Beschrijving / Omschrijving</label>
+            <label for="description">Beschrijving / Omschrijving</label>
             <input type="text" id="description" placeholder="Bv. Colruyt, tankbeurt, bakker, herstelling...">
-
             <div class="btn-group">
-                <button type="submit">Kost Opslaan</button>
+                <button type="submit">Kost opslaan</button>
                 <button type="button" class="undo" id="undo-btn">Laatste wissen</button>
             </div>
         </form>
+
+        <form id="income-form" class="hidden">
+            <h3>Nieuw inkomen toevoegen</h3>
+            <div class="grid-2">
+                <div>
+                    <label for="income-amount">Bedrag (€)</label>
+                    <input type="number" id="income-amount" min="0.01" step="0.01" required placeholder="0.00">
+                </div>
+                <div>
+                    <label for="income-date">Datum</label>
+                    <input type="date" id="income-date" required>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="income-category">Categorie (optioneel)</label>
+                    <select id="income-category"></select>
+                </div>
+                <div>
+                    <label for="income-user">Ingegeven door</label>
+                    <select id="income-user" required>
+                        <option value="Dirk">Dirk</option>
+                        <option value="Hilde">Hilde</option>
+                    </select>
+                </div>
+            </div>
+            <label for="income-description">Beschrijving / Omschrijving</label>
+            <input type="text" id="income-description" required placeholder="Bv. pensioen, terugbetaling, huur...">
+            <div class="btn-group">
+                <button type="submit">Inkomen opslaan</button>
+                <button type="button" class="undo" id="income-undo-btn">Laatste wissen</button>
+            </div>
+        </form>
+        <div id="transaction-status" class="status" role="status"></div>
     </div>
 
     <div class="card">
-        <h2>Alle Transacties</h2>
+        <h2>Vaste maandelijkse inkomsten en uitgaven</h2>
+        <p class="help">Voeg hier terugkerende posten toe. Ze worden in de overzichten berekend en niet als losse transacties gekopieerd.</p>
+        <form id="recurring-form">
+            <div class="grid-2">
+                <div>
+                    <label for="recurring-type">Soort</label>
+                    <select id="recurring-type" required>
+                        <option value="expense">Vaste uitgave</option>
+                        <option value="income">Vast inkomen</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="recurring-amount">Bedrag per maand (€)</label>
+                    <input type="number" id="recurring-amount" min="0.01" step="0.01" required placeholder="0.00">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="recurring-description">Omschrijving</label>
+                    <input type="text" id="recurring-description" required placeholder="Bv. elektriciteit of pensioen Dirk">
+                </div>
+                <div>
+                    <label for="recurring-category">Categorie</label>
+                    <select id="recurring-category" required></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="recurring-user">Ingegeven door</label>
+                    <select id="recurring-user" required>
+                        <option value="Dirk">Dirk</option>
+                        <option value="Hilde">Hilde</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="recurring-start">Eerste maand</label>
+                    <input type="month" id="recurring-start" required>
+                </div>
+            </div>
+            <label for="recurring-end">Laatste maand (optioneel)</label>
+            <input type="month" id="recurring-end">
+            <div class="btn-group">
+                <button type="submit">Vaste post opslaan</button>
+                <button type="button" class="undo" id="recurring-undo-btn">Laatste vaste ingave wissen</button>
+            </div>
+        </form>
+        <div id="recurring-status" class="status" role="status"></div>
+
+        <h3>Actieve vaste posten</h3>
+        <div id="recurring-list"></div>
+    </div>
+
+    <div class="card">
+        <h2>Transacties per maand</h2>
         <div id="transactions-container"></div>
     </div>
 
     <div class="card">
-        <h2>Maandelijks Overzicht</h2>
-        <table id="monthly-table">
-            <thead><tr><th>Maand</th><th>Verdeling per Categorie</th><th>Totaal per Maand</th></tr></thead>
-            <tbody></tbody>
-        </table>
-        
+        <h2>Maandelijks overzicht</h2>
+        <div class="table-wrap">
+            <table id="monthly-table">
+                <thead><tr><th>Maand</th><th>Inkomsten</th><th>Uitgaven</th><th>Saldo</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <h3 style="margin-top:30px;">Totale uitgaven per maand</h3>
         <div id="chart" class="chart-container"></div>
         <div id="legend" class="legend"></div>
     </div>
 
     <div class="card">
-        <h2>Jaarlijks Overzicht per Categorie</h2>
-        <table id="yearly-table">
-            <thead><tr><th>Jaar</th><th>Categorie</th><th>Bedrag</th></tr></thead>
-            <tbody></tbody>
-        </table>
+        <h2>Jaarlijks overzicht per categorie</h2>
+        <div class="table-wrap">
+            <table id="yearly-table">
+                <thead><tr><th>Jaar</th><th>Categorie</th><th>Bedrag</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
     </div>
 
     <div class="card">
-        <h2>Evolutie per Categorie (Tijdlijn)</h2>
+        <h2>Evolutie uitgaven per categorie</h2>
+        <label for="evolution-category-filter">Categorie tonen</label>
+        <select id="evolution-category-filter"></select>
         <div class="line-chart-container">
             <canvas id="evolutionChart"></canvas>
         </div>
     </div>
 
+    <dialog id="edit-transaction-dialog">
+        <form id="edit-transaction-form" class="dialog-content">
+            <h2 id="edit-dialog-title">Transactie aanpassen</h2>
+            <div class="grid-2">
+                <div>
+                    <label for="edit-amount">Bedrag (€)</label>
+                    <input type="number" id="edit-amount" min="0.01" step="0.01" required>
+                </div>
+                <div>
+                    <label for="edit-date">Datum</label>
+                    <input type="date" id="edit-date" required>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="edit-category" id="edit-category-label">Categorie</label>
+                    <select id="edit-category"></select>
+                </div>
+                <div>
+                    <label for="edit-user">Ingegeven door</label>
+                    <select id="edit-user" required>
+                        <option value="Dirk">Dirk</option>
+                        <option value="Hilde">Hilde</option>
+                    </select>
+                </div>
+            </div>
+            <label for="edit-description">Beschrijving / Omschrijving</label>
+            <input type="text" id="edit-description">
+            <div class="btn-group">
+                <button type="submit">Wijzigingen opslaan</button>
+                <button type="button" class="secondary" id="edit-cancel-btn">Annuleren</button>
+            </div>
+        </form>
+    </dialog>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, push, remove, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-        // Jouw specifieke web app's Firebase configuratie
+        // Bestaande Firebase-configuratie: ongewijzigd.
         const firebaseConfig = {
             apiKey: "AIzaSyADvgY4kOydK8b7k_yQ7ZIpz-1Zyoh9S04",
             authDomain: "apps-26402.firebaseapp.com",
@@ -142,225 +321,795 @@
             measurementId: "G-E3XWXRJMVQ"
         };
 
-        // Firebase initialiseren
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // Database referenties definiëren
+        // Bestaande paden blijven ongewijzigd.
         const expensesRef = ref(db, 'expenses');
         const categoriesRef = ref(db, 'categories');
 
+        // Nieuwe, volledig afzonderlijke paden.
+        const incomesRef = ref(db, 'incomes');
+        const recurringExpensesRef = ref(db, 'recurringExpenses');
+        const recurringIncomesRef = ref(db, 'recurringIncomes');
+
         let expenses = [];
+        let incomes = [];
+        let recurringExpenses = [];
+        let recurringIncomes = [];
         let categories = ["Boodschappen", "Hobby's", "Horeca-bezoek", "Auto"];
         const colors = ["#3498db", "#2ecc71", "#e67e22", "#9b59b6", "#f1c40f", "#e74c3c", "#1abc9c"];
         let evolutionChartInstance = null;
+        let evolutionSelectedCategory = '';
+        let editingTransaction = null;
 
         const catSelect = document.getElementById('category');
-        document.getElementById('date').valueAsDate = new Date();
+        const incomeCatSelect = document.getElementById('income-category');
+        const recurringCatSelect = document.getElementById('recurring-category');
 
-        // 1. LUISTEREN NAAR CATEGORIEËN IN DE CLOUD
+        document.getElementById('date').value = todayString();
+        document.getElementById('income-date').value = todayString();
+        document.getElementById('recurring-start').value = currentMonthString();
+
+        // 1. Bestaande categorie-logica en hetzelfde categories-pad blijven behouden.
         onValue(categoriesRef, (snapshot) => {
             const data = snapshot.val();
             if (data && Array.isArray(data)) {
                 categories = data;
             } else {
-                // Als de cloud nog leeg is, zetten we de standaard waarden klaar in de cloud
-                set(categoriesRef, categories);
+                set(categoriesRef, categories).catch(showDatabaseError);
             }
-            updateDropdown();
-        });
-
-        // 2. LUISTEREN NAAR TRANSACTIES IN DE CLOUD (Real-time sync)
-        onValue(expensesRef, (snapshot) => {
-            const data = snapshot.val();
-            expenses = [];
-            if (data) {
-                // Firebase geeft objecten terug met unieke sleutels, we zetten dit om naar een bruikbare array
-                for (let key in data) {
-                    expenses.push({
-                        id: key, // De unieke cloud ID bewaren we om later te kunnen wissen
-                        ...data[key]
-                    });
-                }
-            }
+            updateDropdowns();
             renderAll();
-        });
+        }, showDatabaseError);
 
-        function updateDropdown() {
-            catSelect.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            catSelect.innerHTML += `<option value="nieuw">+ Nieuwe categorie...</option>`;
+        // 2. Bestaande expenses worden alleen gelezen; records blijven exact in hun huidige vorm bruikbaar.
+        onValue(expensesRef, (snapshot) => {
+            expenses = snapshotToArray(snapshot.val());
+            renderAll();
+        }, showDatabaseError);
+
+        // 3. Nieuwe nodes worden onafhankelijk ingelezen.
+        onValue(incomesRef, (snapshot) => {
+            incomes = snapshotToArray(snapshot.val());
+            renderAll();
+        }, showDatabaseError);
+
+        onValue(recurringExpensesRef, (snapshot) => {
+            recurringExpenses = snapshotToArray(snapshot.val());
+            renderAll();
+        }, showDatabaseError);
+
+        onValue(recurringIncomesRef, (snapshot) => {
+            recurringIncomes = snapshotToArray(snapshot.val());
+            renderAll();
+        }, showDatabaseError);
+
+        function snapshotToArray(data) {
+            if (!data || typeof data !== 'object') return [];
+            return Object.entries(data).map(([id, value]) => ({ id, ...(value || {}) }));
         }
 
-        catSelect.onchange = () => {
-            document.getElementById('new-cat-div').style.display = catSelect.value === 'nieuw' ? 'block' : 'none';
-        };
+        function todayString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
 
-        document.getElementById('expense-form').onsubmit = (e) => {
-            e.preventDefault();
-            let cat = catSelect.value;
-            if(cat === 'nieuw') {
-                cat = document.getElementById('new-category').value.trim();
-                if(cat && !categories.includes(cat)) {
-                    categories.push(cat);
-                    // Sla de bijgewerkte categorieënlijst op in de cloud
-                    set(categoriesRef, categories);
-                }
+        function currentMonthString() {
+            return todayString().slice(0, 7);
+        }
+
+        function isValidDateString(value) {
+            return /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+        }
+
+        function isValidMonth(value) {
+            return /^\d{4}-(0[1-9]|1[0-2])$/.test(value || '');
+        }
+
+        function dateToMonth(value) {
+            return isValidDateString(value) ? value.slice(0, 7) : null;
+        }
+
+        function previousMonth(month) {
+            if (!isValidMonth(month)) return null;
+            const [year, number] = month.split('-').map(Number);
+            const date = new Date(year, number - 2, 1);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function nextMonth(month) {
+            if (!isValidMonth(month)) return null;
+            const [year, number] = month.split('-').map(Number);
+            const date = new Date(year, number, 1);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function monthLabel(month) {
+            if (!isValidMonth(month)) return month || '-';
+            const [year, number] = month.split('-').map(Number);
+            const label = new Date(year, number - 1, 1).toLocaleString('nl-BE', { month: 'long', year: 'numeric' });
+            return label.charAt(0).toUpperCase() + label.slice(1);
+        }
+
+        function euro(value, includePlus = false) {
+            const number = Number(value) || 0;
+            const formatted = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(number);
+            return includePlus && number > 0 ? `+${formatted}` : formatted;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>'"]/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            })[character]);
+        }
+
+        function validPositiveAmount(value) {
+            const amount = Number(value);
+            return Number.isFinite(amount) && amount > 0;
+        }
+
+        function showStatus(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${isError ? 'error' : 'ok'}`;
+            window.setTimeout(() => {
+                if (element.textContent === message) element.className = 'status';
+            }, 5000);
+        }
+
+        function showDatabaseError(error) {
+            console.error(error);
+            showStatus('transaction-status', 'Opslaan of laden is niet gelukt. Controleer de internetverbinding en de databasetoegang.', true);
+        }
+
+        function updateDropdowns() {
+            const options = categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+            catSelect.innerHTML = `${options}<option value="nieuw">+ Nieuwe categorie...</option>`;
+            incomeCatSelect.innerHTML = `<option value="">Geen categorie</option>${options}`;
+            updateRecurringCategoryRequirement();
+        }
+
+        function updateRecurringCategoryRequirement() {
+            const isExpense = document.getElementById('recurring-type').value === 'expense';
+            const options = categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+            recurringCatSelect.innerHTML = isExpense ? options : `<option value="">Geen categorie</option>${options}`;
+            recurringCatSelect.required = isExpense;
+        }
+
+        catSelect.addEventListener('change', () => {
+            document.getElementById('new-cat-div').style.display = catSelect.value === 'nieuw' ? 'block' : 'none';
+        });
+
+        document.getElementById('recurring-type').addEventListener('change', updateRecurringCategoryRequirement);
+
+        document.getElementById('evolution-category-filter').addEventListener('change', (event) => {
+            evolutionSelectedCategory = event.target.value;
+            renderEvolutionChart(buildMonthlyData());
+        });
+
+        document.getElementById('show-expense-btn').addEventListener('click', () => showTransactionForm('expense'));
+        document.getElementById('show-income-btn').addEventListener('click', () => showTransactionForm('income'));
+
+        function showTransactionForm(type) {
+            const showExpense = type === 'expense';
+            document.getElementById('expense-form').classList.toggle('hidden', !showExpense);
+            document.getElementById('income-form').classList.toggle('hidden', showExpense);
+            document.getElementById('show-expense-btn').classList.toggle('active', showExpense);
+            document.getElementById('show-income-btn').classList.toggle('active', !showExpense);
+        }
+
+        document.getElementById('expense-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            let category = catSelect.value;
+            const amount = Number(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+
+            if (!validPositiveAmount(amount)) return showStatus('transaction-status', 'Vul een bedrag groter dan € 0 in.', true);
+            if (!isValidDateString(date)) return showStatus('transaction-status', 'Kies een geldige datum.', true);
+
+            if (category === 'nieuw') {
+                category = document.getElementById('new-category').value.trim();
+                if (!category) return showStatus('transaction-status', 'Vul een naam voor de nieuwe categorie in.', true);
             }
+            if (!category) return showStatus('transaction-status', 'Kies een categorie.', true);
 
             const newExpense = {
-                amount: parseFloat(document.getElementById('amount').value),
-                date: document.getElementById('date').value,
-                category: cat,
+                amount,
+                date,
+                category,
                 user: document.getElementById('user').value,
                 description: document.getElementById('description').value.trim(),
                 timestamp: Date.now()
             };
 
-            // Voeg de nieuwe kost direct toe aan de cloud database
-            push(expensesRef, newExpense);
-            
-            const currentUser = document.getElementById('user').value;
-            e.target.reset();
-            document.getElementById('user').value = currentUser;
-            document.getElementById('date').valueAsDate = new Date();
-            updateDropdown();
-            document.getElementById('new-cat-div').style.display = 'none';
-        };
-
-        // Event listener koppelen aan de ongedaan knop
-        document.getElementById('undo-btn').onclick = () => {
-            if(expenses.length > 0) {
-                if(confirm("Laatste invoer definitief verwijderen uit de cloud?")) {
-                    // Zoek de invoer met het allerhoogste tijdstip (meest recent toegevoegd)
-                    const sortedByTimestamp = [...expenses].sort((a, b) => b.timestamp - a.timestamp);
-                    const lastExpense = sortedByTimestamp[0];
-                    
-                    if (lastExpense && lastExpense.id) {
-                        // Verwijder dit specifieke item uit Firebase
-                        const itemRef = ref(db, `expenses/${lastExpense.id}`);
-                        remove(itemRef);
-                    }
+            try {
+                // Elke nieuwe uitgave krijgt een eigen child onder expenses.
+                await push(expensesRef, newExpense);
+                if (!categories.includes(category)) {
+                    categories.push(category);
+                    await set(categoriesRef, categories);
                 }
-            } else {
-                alert("Er zijn geen ingaves om te wissen.");
+                const currentUser = document.getElementById('user').value;
+                event.target.reset();
+                document.getElementById('user').value = currentUser;
+                document.getElementById('date').value = todayString();
+                document.getElementById('new-cat-div').style.display = 'none';
+                updateDropdowns();
+                showStatus('transaction-status', 'De uitgave is opgeslagen.');
+            } catch (error) {
+                showDatabaseError(error);
             }
-        };
+        });
 
-        function renderAll() {
-            const monthlyData = {};
-            const yearlyData = {};
-            
-            expenses.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(exp => {
-                const d = new Date(exp.date);
-                const mKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-                const yKey = `${d.getFullYear()}`;
-                
-                if(!monthlyData[mKey]) monthlyData[mKey] = { total: 0, cats: {} };
-                monthlyData[mKey].total += exp.amount;
-                monthlyData[mKey].cats[exp.category] = (monthlyData[mKey].cats[exp.category] || 0) + exp.amount;
+        document.getElementById('income-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const amount = Number(document.getElementById('income-amount').value);
+            const date = document.getElementById('income-date').value;
+            const description = document.getElementById('income-description').value.trim();
+            if (!validPositiveAmount(amount)) return showStatus('transaction-status', 'Vul een bedrag groter dan € 0 in.', true);
+            if (!isValidDateString(date)) return showStatus('transaction-status', 'Kies een geldige datum.', true);
+            if (!description) return showStatus('transaction-status', 'Vul een omschrijving in.', true);
 
-                if(!yearlyData[yKey]) yearlyData[yKey] = {};
-                yearlyData[yKey][exp.category] = (yearlyData[yKey][exp.category] || 0) + exp.amount;
-            });
+            const newIncome = {
+                amount,
+                date,
+                category: incomeCatSelect.value,
+                user: document.getElementById('income-user').value,
+                description,
+                timestamp: Date.now()
+            };
 
-            renderTransactionsList();
-            renderMonthlyTable(monthlyData);
-            renderYearlyTable(yearlyData);
-            renderBarChart(monthlyData);
-            renderEvolutionChart(monthlyData);
-        }
+            try {
+                await push(incomesRef, newIncome);
+                const currentUser = document.getElementById('income-user').value;
+                event.target.reset();
+                document.getElementById('income-user').value = currentUser;
+                document.getElementById('income-date').value = todayString();
+                updateDropdowns();
+                showStatus('transaction-status', 'Het inkomen is opgeslagen.');
+            } catch (error) {
+                showDatabaseError(error);
+            }
+        });
 
-        function renderTransactionsList() {
-            const container = document.getElementById('transactions-container');
-            container.innerHTML = '';
+        document.getElementById('undo-btn').addEventListener('click', async () => {
+            if (expenses.length === 0) return alert('Er zijn geen uitgaven om te wissen.');
+            const lastExpense = [...expenses].sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0))[0];
+            if (!lastExpense?.id) return;
+            const description = lastExpense.description || lastExpense.category || 'uitgave';
+            if (confirm(`Laatste invoer definitief verwijderen?\n\n${description} — ${euro(lastExpense.amount)}`)) {
+                try {
+                    // Uitsluitend deze ene bestaande expense-ID wordt verwijderd.
+                    await remove(ref(db, `expenses/${lastExpense.id}`));
+                    showStatus('transaction-status', 'De laatste uitgave is verwijderd.');
+                } catch (error) {
+                    showDatabaseError(error);
+                }
+            }
+        });
 
-            if (expenses.length === 0) {
-                container.innerHTML = '<p style="color:#999; text-align:center;">Nog geen cloud-ingaves aanwezig.</p>';
+        document.getElementById('income-undo-btn').addEventListener('click', async () => {
+            if (incomes.length === 0) return alert('Er zijn geen inkomsten om te wissen.');
+            const lastIncome = [...incomes].sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0))[0];
+            if (!lastIncome?.id) return;
+            const description = lastIncome.description || lastIncome.category || 'inkomen';
+            if (!confirm(`Laatste inkomen definitief verwijderen?\n\n${description} — ${euro(lastIncome.amount)}`)) return;
+            try {
+                await remove(ref(db, `incomes/${lastIncome.id}`));
+                showStatus('transaction-status', 'Het laatste inkomen is verwijderd.');
+            } catch (error) {
+                showDatabaseError(error);
+            }
+        });
+
+        document.getElementById('recurring-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const type = document.getElementById('recurring-type').value;
+            const amount = Number(document.getElementById('recurring-amount').value);
+            const description = document.getElementById('recurring-description').value.trim();
+            const category = recurringCatSelect.value;
+            const startMonth = document.getElementById('recurring-start').value;
+            const endMonth = document.getElementById('recurring-end').value;
+
+            if (!validPositiveAmount(amount)) return showStatus('recurring-status', 'Vul een bedrag groter dan € 0 in.', true);
+            if (!description) return showStatus('recurring-status', 'Vul een omschrijving in.', true);
+            if (type === 'expense' && !category) return showStatus('recurring-status', 'Kies een categorie voor de vaste uitgave.', true);
+            if (!isValidMonth(startMonth)) return showStatus('recurring-status', 'Kies een geldige eerste maand.', true);
+            if (endMonth && (!isValidMonth(endMonth) || endMonth < startMonth)) {
+                return showStatus('recurring-status', 'De laatste maand mag niet vóór de eerste maand liggen.', true);
+            }
+
+            const recurringItem = {
+                amount,
+                category,
+                description,
+                user: document.getElementById('recurring-user').value,
+                startMonth,
+                endMonth: endMonth || null,
+                timestamp: Date.now()
+            };
+
+            try {
+                await push(type === 'expense' ? recurringExpensesRef : recurringIncomesRef, recurringItem);
+                const savedType = type;
+                const currentUser = document.getElementById('recurring-user').value;
+                event.target.reset();
+                document.getElementById('recurring-type').value = savedType;
+                document.getElementById('recurring-user').value = currentUser;
+                document.getElementById('recurring-start').value = currentMonthString();
+                updateRecurringCategoryRequirement();
+                showStatus('recurring-status', 'De vaste maandelijkse post is opgeslagen.');
+            } catch (error) {
+                console.error(error);
+                showStatus('recurring-status', 'Opslaan is niet gelukt. Controleer de internetverbinding en de databasetoegang.', true);
+            }
+        });
+
+        document.getElementById('recurring-undo-btn').addEventListener('click', async () => {
+            const allRecurring = [
+                ...recurringExpenses.map(item => ({ ...item, recurringType: 'expense' })),
+                ...recurringIncomes.map(item => ({ ...item, recurringType: 'income' }))
+            ];
+            if (allRecurring.length === 0) return alert('Er zijn geen vaste ingaves om te wissen.');
+
+            const latest = allRecurring.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0))[0];
+            if (!latest?.id) return;
+            if (allRecurring.some(item => item.previousPeriodId === latest.id)) {
+                return alert('Deze vaste post heeft al een nieuwere periode en kan daarom niet met deze knop worden gewist.');
+            }
+
+            const typeLabel = latest.recurringType === 'expense' ? 'vaste uitgave' : 'vast inkomen';
+            const warning = latest.previousPeriodId
+                ? '\n\nDe vorige bedragperiode wordt automatisch hersteld.'
+                : '\n\nDeze vaste post verdwijnt uit alle maanden waarin hij werd getoond.';
+            if (!confirm(`Laatste vaste ingave definitief verwijderen?\n\n${latest.description || typeLabel} — ${euro(latest.amount)} / maand${warning}`)) return;
+
+            const node = latest.recurringType === 'expense' ? 'recurringExpenses' : 'recurringIncomes';
+            try {
+                if (latest.previousPeriodId) {
+                    const sameTypeItems = latest.recurringType === 'expense' ? recurringExpenses : recurringIncomes;
+                    const previousPeriod = sameTypeItems.find(item => item.id === latest.previousPeriodId);
+                    if (!previousPeriod) {
+                        return alert('De vorige bedragperiode kon niet veilig worden gevonden. Er is niets verwijderd.');
+                    }
+                    await update(ref(db), {
+                        [`${node}/${latest.id}`]: null,
+                        [`${node}/${previousPeriod.id}/endMonth`]: latest.endMonth || null
+                    });
+                } else {
+                    await remove(ref(db, `${node}/${latest.id}`));
+                }
+                showStatus('recurring-status', 'De laatste vaste ingave is verwijderd.');
+            } catch (error) {
+                console.error(error);
+                showStatus('recurring-status', 'Wissen is niet gelukt. Er is niets gedeeltelijk aangepast.', true);
+            }
+        });
+
+        document.getElementById('transactions-container').addEventListener('click', async (event) => {
+            const editButton = event.target.closest('button[data-edit-type]');
+            if (editButton) {
+                openEditTransaction(editButton.dataset.editType, editButton.dataset.id);
                 return;
             }
 
-            const groupedByMonth = {};
-            const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const button = event.target.closest('button[data-delete-type]');
+            if (!button) return;
+            const type = button.dataset.deleteType;
+            const id = button.dataset.id;
+            const source = type === 'expense' ? expenses : incomes;
+            const item = source.find(entry => entry.id === id);
+            if (!item) return;
+            const label = item.description || item.category || (type === 'expense' ? 'Uitgave' : 'Inkomen');
+            if (!confirm(`Deze ${type === 'expense' ? 'uitgave' : 'inkomst'} definitief verwijderen?\n\n${label} — ${euro(item.amount)}`)) return;
 
-            sortedExpenses.forEach(exp => {
-                const d = new Date(exp.date);
-                const monthName = d.toLocaleString('nl-NL', { month: 'long', year: 'numeric' });
-                const sortKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+            try {
+                const exactPath = type === 'expense' ? `expenses/${id}` : `incomes/${id}`;
+                await remove(ref(db, exactPath));
+                showStatus('transaction-status', `De ${type === 'expense' ? 'uitgave' : 'inkomst'} is verwijderd.`);
+            } catch (error) {
+                showDatabaseError(error);
+            }
+        });
 
-                if (!groupedByMonth[sortKey]) {
-                    groupedByMonth[sortKey] = { label: monthName, total: 0, items: [] };
-                }
-                groupedByMonth[sortKey].items.push(exp);
-                groupedByMonth[sortKey].total += exp.amount;
-            });
+        document.getElementById('edit-cancel-btn').addEventListener('click', () => {
+            document.getElementById('edit-transaction-dialog').close();
+            editingTransaction = null;
+        });
 
-            const sortedMonths = Object.keys(groupedByMonth).sort().reverse();
+        document.getElementById('edit-transaction-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!editingTransaction) return;
+            const amount = Number(document.getElementById('edit-amount').value);
+            const date = document.getElementById('edit-date').value;
+            const category = document.getElementById('edit-category').value;
+            const description = document.getElementById('edit-description').value.trim();
+            const user = document.getElementById('edit-user').value;
 
-            sortedMonths.forEach((monthKey, index) => {
-                const group = groupedByMonth[monthKey];
-                
-                const details = document.createElement('details');
-                if (index === 0) details.open = true;
+            if (!validPositiveAmount(amount)) return alert('Vul een bedrag groter dan € 0 in.');
+            if (!isValidDateString(date)) return alert('Kies een geldige datum.');
+            if (editingTransaction.type === 'expense' && !category) return alert('Kies een categorie.');
+            if (editingTransaction.type === 'income' && !description) return alert('Vul een omschrijving in.');
 
-                const summary = document.createElement('summary');
-                summary.innerHTML = `
-                    <span>${group.label.charAt(0).toUpperCase() + group.label.slice(1)}</span>
-                    <span style="color:var(--primary);">Totaal: € ${group.total.toFixed(2)}</span>
-                `;
-                details.appendChild(summary);
+            const node = editingTransaction.type === 'expense' ? 'expenses' : 'incomes';
+            const exactPath = `${node}/${editingTransaction.id}`;
+            const typeLabel = editingTransaction.type === 'expense' ? 'uitgave' : 'inkomst';
+            if (!confirm(`Deze ${typeLabel} aanpassen?\n\n${description || category || typeLabel} — ${euro(amount)} op ${date}`)) return;
+            try {
+                await update(ref(db, exactPath), { amount, date, category, description, user });
+                document.getElementById('edit-transaction-dialog').close();
+                editingTransaction = null;
+                showStatus('transaction-status', `De ${typeLabel} is aangepast.`);
+            } catch (error) {
+                showDatabaseError(error);
+            }
+        });
 
-                const table = document.createElement('table');
-                let tableHTML = `
-                    <thead>
-                        <tr>
-                            <th>Datum</th>
-                            <th>Categorie</th>
-                            <th>Beschrijving</th>
-                            <th>Bedrag</th>
-                            <th>Door</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                `;
-                
-                group.items.forEach(exp => {
-                    const desc = exp.description ? exp.description : '-';
-                    tableHTML += `
-                        <tr>
-                            <td>${exp.date}</td>
-                            <td>${exp.category}</td>
-                            <td style="color:#555; font-style: ${exp.description ? 'normal' : 'italic'};">${desc}</td>
-                            <td>€ ${exp.amount.toFixed(2)}</td>
-                            <td><span style="font-weight:600; color:#7f8c8d;">${exp.user || 'Dirk'}</span></td>
-                        </tr>
-                    `;
+        function openEditTransaction(type, id) {
+            const source = type === 'expense' ? expenses : incomes;
+            const item = source.find(entry => entry.id === id);
+            if (!item) return;
+            editingTransaction = { type, id };
+
+            const categorySelect = document.getElementById('edit-category');
+            const selectableCategories = item.category && !categories.includes(item.category) ? [item.category, ...categories] : categories;
+            const categoryOptions = selectableCategories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+            categorySelect.innerHTML = type === 'expense' ? categoryOptions : `<option value="">Geen categorie</option>${categoryOptions}`;
+            categorySelect.required = type === 'expense';
+            document.getElementById('edit-category-label').textContent = type === 'expense' ? 'Categorie' : 'Categorie (optioneel)';
+            document.getElementById('edit-dialog-title').textContent = type === 'expense' ? 'Uitgave aanpassen' : 'Inkomen aanpassen';
+            document.getElementById('edit-amount').value = Number(item.amount) || '';
+            document.getElementById('edit-date').value = item.date || '';
+            categorySelect.value = item.category || '';
+            document.getElementById('edit-user').value = item.user || 'Dirk';
+            document.getElementById('edit-description').value = item.description || '';
+            document.getElementById('edit-transaction-dialog').showModal();
+        }
+
+        document.querySelector('#yearly-table tbody').addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-yearly-details]');
+            if (!button) return;
+            const detailRow = button.closest('tr')?.nextElementSibling;
+            if (!detailRow?.classList.contains('yearly-detail-row')) return;
+            const willOpen = detailRow.classList.contains('hidden');
+            detailRow.classList.toggle('hidden', !willOpen);
+            button.setAttribute('aria-expanded', String(willOpen));
+            button.textContent = `${willOpen ? '▼' : '▶'} ${button.dataset.categoryLabel}`;
+        });
+
+        document.getElementById('recurring-list').addEventListener('click', async (event) => {
+            const button = event.target.closest('button[data-recurring-action]');
+            if (!button) return;
+            const type = button.dataset.type;
+            const id = button.dataset.id;
+            const items = type === 'expense' ? recurringExpenses : recurringIncomes;
+            const item = items.find(entry => entry.id === id);
+            if (!item) return;
+            if (button.dataset.recurringAction === 'change') await changeRecurringItem(type, item);
+            if (button.dataset.recurringAction === 'stop') await stopRecurringItem(type, item);
+        });
+
+        async function changeRecurringItem(type, item) {
+            const effectiveMonth = prompt(
+                `Vanaf welke maand moet het nieuwe bedrag gelden?\nGebruik JJJJ-MM.\n\nHistorische maanden blijven ongewijzigd.`,
+                nextMonth(currentMonthString())
+            );
+            if (effectiveMonth === null) return;
+            if (!isValidMonth(effectiveMonth)) return alert('Gebruik een geldige maand in het formaat JJJJ-MM.');
+            if (effectiveMonth < currentMonthString()) return alert('Een wijziging mag niet in een voorbije maand ingaan.');
+            if (effectiveMonth <= item.startMonth) return alert(`Kies een maand na ${item.startMonth}.`);
+            if (item.endMonth && effectiveMonth > item.endMonth) return alert('De gekozen maand valt na het einde van deze vaste post.');
+
+            const enteredAmount = prompt(`Nieuw maandbedrag voor “${item.description || 'vaste post'}” vanaf ${monthLabel(effectiveMonth)}:`, String(item.amount));
+            if (enteredAmount === null) return;
+            const newAmount = Number(String(enteredAmount).replace(',', '.'));
+            if (!validPositiveAmount(newAmount)) return alert('Vul een bedrag groter dan € 0 in.');
+
+            const node = type === 'expense' ? 'recurringExpenses' : 'recurringIncomes';
+            const newRef = push(ref(db, node));
+            const newItem = {
+                amount: newAmount,
+                category: item.category || '',
+                description: item.description || '',
+                user: item.user || 'Dirk',
+                startMonth: effectiveMonth,
+                endMonth: item.endMonth || null,
+                timestamp: Date.now(),
+                previousPeriodId: item.id
+            };
+
+            if (!confirm(`${item.description || 'Vaste post'} wijzigen naar ${euro(newAmount)} per maand vanaf ${monthLabel(effectiveMonth)}?\n\nEerdere maanden behouden ${euro(item.amount)}.`)) return;
+
+            try {
+                // Eén atomaire update: oude periode afsluiten en nieuwe periode aanmaken.
+                // Het bedrag van de oude periode wordt nooit aangepast.
+                await update(ref(db), {
+                    [`${node}/${item.id}/endMonth`]: previousMonth(effectiveMonth),
+                    [`${node}/${newRef.key}`]: newItem
                 });
-                
-                tableHTML += `</tbody>`;
-                table.innerHTML = tableHTML;
-                details.appendChild(table);
+                showStatus('recurring-status', 'Het nieuwe bedrag geldt vanaf de gekozen maand. De historiek bleef behouden.');
+            } catch (error) {
+                console.error(error);
+                showStatus('recurring-status', 'Wijzigen is niet gelukt. Er is niets gedeeltelijk aangepast.', true);
+            }
+        }
 
-                container.appendChild(details);
+        async function stopRecurringItem(type, item) {
+            const stopMonth = prompt(
+                `Vanaf welke maand moet “${item.description || 'deze vaste post'}” stoppen?\nGebruik JJJJ-MM.\n\nDe maand vóór deze stopmaand blijft nog meetellen.`,
+                nextMonth(currentMonthString())
+            );
+            if (stopMonth === null) return;
+            if (!isValidMonth(stopMonth)) return alert('Gebruik een geldige maand in het formaat JJJJ-MM.');
+            if (stopMonth < currentMonthString()) return alert('Een vaste post mag niet retroactief worden stopgezet.');
+            if (stopMonth <= item.startMonth) return alert(`Kies een stopmaand na ${item.startMonth}.`);
+            if (item.endMonth && stopMonth > nextMonth(item.endMonth)) return alert('Deze vaste post stopt al eerder.');
+            if (!confirm(`${item.description || 'Vaste post'} stopzetten vanaf ${monthLabel(stopMonth)}?\n\nTot en met ${monthLabel(previousMonth(stopMonth))} blijft de post zichtbaar.`)) return;
+
+            const node = type === 'expense' ? 'recurringExpenses' : 'recurringIncomes';
+            try {
+                // Alleen de eindmaand van deze recurring periode wordt vastgelegd.
+                await update(ref(db, `${node}/${item.id}`), { endMonth: previousMonth(stopMonth) });
+                showStatus('recurring-status', 'De vaste post is vanaf de gekozen maand stopgezet.');
+            } catch (error) {
+                console.error(error);
+                showStatus('recurring-status', 'Stopzetten is niet gelukt.', true);
+            }
+        }
+
+        function renderAll() {
+            const monthlyData = buildMonthlyData();
+            const yearlyData = buildYearlyData(monthlyData);
+            renderTransactionsList(monthlyData);
+            renderMonthlyTable(monthlyData);
+            renderYearlyTable(yearlyData, monthlyData);
+            renderBarChart(monthlyData);
+            renderEvolutionChart(monthlyData);
+            renderRecurringList();
+        }
+
+        function emptyMonthData() {
+            return { incomeTotal: 0, expenseTotal: 0, expenseCats: {}, incomeItems: [], expenseItems: [] };
+        }
+
+        function buildMonthlyData() {
+            const data = {};
+            const ensureMonth = month => {
+                if (!data[month]) data[month] = emptyMonthData();
+                return data[month];
+            };
+
+            expenses.forEach(expense => {
+                const month = dateToMonth(expense.date);
+                const amount = Number(expense.amount);
+                if (!month || !Number.isFinite(amount)) return;
+                const bucket = ensureMonth(month);
+                const category = expense.category || 'Onbekend';
+                bucket.expenseTotal += amount;
+                bucket.expenseCats[category] = (bucket.expenseCats[category] || 0) + amount;
+                bucket.expenseItems.push({ ...expense, amount, kind: 'expense', recurring: false });
             });
+
+            incomes.forEach(income => {
+                const month = dateToMonth(income.date);
+                const amount = Number(income.amount);
+                if (!month || !Number.isFinite(amount)) return;
+                const bucket = ensureMonth(month);
+                bucket.incomeTotal += amount;
+                bucket.incomeItems.push({ ...income, amount, kind: 'income', recurring: false });
+            });
+
+            addRecurringToMonths(data, recurringExpenses, 'expense');
+            addRecurringToMonths(data, recurringIncomes, 'income');
+
+            if (Object.keys(data).length === 0) ensureMonth(currentMonthString());
+            return data;
+        }
+
+        function addRecurringToMonths(data, items, type) {
+            const currentMonth = currentMonthString();
+            items.forEach(item => {
+                if (!isValidMonth(item.startMonth) || !validPositiveAmount(item.amount)) return;
+                const lastMonth = item.endMonth && isValidMonth(item.endMonth) && item.endMonth < currentMonth ? item.endMonth : currentMonth;
+                if (item.startMonth > lastMonth) return;
+                let month = item.startMonth;
+                let safetyCounter = 0;
+                while (month <= lastMonth && safetyCounter < 1200) {
+                    if (!data[month]) data[month] = emptyMonthData();
+                    const amount = Number(item.amount);
+                    const generatedItem = {
+                        ...item,
+                        amount,
+                        date: month,
+                        kind: type,
+                        recurring: true
+                    };
+                    if (type === 'expense') {
+                        const category = item.category || 'Onbekend';
+                        data[month].expenseTotal += amount;
+                        data[month].expenseCats[category] = (data[month].expenseCats[category] || 0) + amount;
+                        data[month].expenseItems.push(generatedItem);
+                    } else {
+                        data[month].incomeTotal += amount;
+                        data[month].incomeItems.push(generatedItem);
+                    }
+                    month = nextMonth(month);
+                    safetyCounter += 1;
+                }
+            });
+        }
+
+        function buildYearlyData(monthlyData) {
+            const yearlyData = {};
+            Object.entries(monthlyData).forEach(([month, values]) => {
+                const year = month.slice(0, 4);
+                if (!yearlyData[year]) yearlyData[year] = {};
+                Object.entries(values.expenseCats).forEach(([category, amount]) => {
+                    yearlyData[year][category] = (yearlyData[year][category] || 0) + amount;
+                });
+            });
+            return yearlyData;
+        }
+
+        function renderTransactionsList(monthlyData) {
+            const container = document.getElementById('transactions-container');
+            const sortedMonths = Object.keys(monthlyData).sort().reverse();
+            const hasItems = sortedMonths.some(month => monthlyData[month].incomeItems.length || monthlyData[month].expenseItems.length);
+            if (!hasItems) {
+                container.innerHTML = '<p style="color:#999; text-align:center;">Nog geen transacties aanwezig.</p>';
+                return;
+            }
+
+            container.innerHTML = sortedMonths.map((month, index) => {
+                const group = monthlyData[month];
+                if (!group.incomeItems.length && !group.expenseItems.length) return '';
+                const balance = group.incomeTotal - group.expenseTotal;
+                return `
+                    <details ${index === 0 ? 'open' : ''}>
+                        <summary>
+                            <span>${escapeHtml(monthLabel(month))}</span>
+                            <span>In ${euro(group.incomeTotal)} · Uit ${euro(group.expenseTotal)} · <span class="${balance >= 0 ? 'positive' : 'negative'}">${euro(balance, true)}</span></span>
+                        </summary>
+                        <div class="month-section">
+                            <h3>Inkomsten</h3>
+                            ${renderTransactionTable(group.incomeItems, 'income')}
+                            <h3>Uitgaven</h3>
+                            ${renderTransactionTable(group.expenseItems, 'expense')}
+                        </div>
+                    </details>`;
+            }).join('');
+        }
+
+        function renderTransactionTable(items, type) {
+            if (!items.length) return `<p class="help">Geen ${type === 'expense' ? 'uitgaven' : 'inkomsten'} in deze maand.</p>`;
+            const sortedItems = [...items].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            return `<div class="table-wrap"><table>
+                <thead><tr><th>Datum / maand</th><th>Categorie</th><th>Beschrijving</th><th>Bedrag</th><th>Door</th><th>Actie</th></tr></thead>
+                <tbody>${sortedItems.map(item => {
+                    const category = item.category || '-';
+                    const description = item.description || '-';
+                    const action = item.recurring
+                        ? '<span class="badge">Vast</span>'
+                        : `<div class="row-actions">
+                            <button type="button" class="small row-action" data-edit-type="${type}" data-id="${escapeHtml(item.id)}">Wijzig</button>
+                            <button type="button" class="small row-action delete" data-delete-type="${type}" data-id="${escapeHtml(item.id)}">Wis</button>
+                           </div>`;
+                    return `<tr>
+                        <td>${escapeHtml(item.date || '-')}</td>
+                        <td>${escapeHtml(category)}</td>
+                        <td>${escapeHtml(description)}${item.recurring ? '<span class="badge">Maandelijks</span>' : ''}</td>
+                        <td>${euro(item.amount)}</td>
+                        <td><span style="font-weight:600; color:#7f8c8d;">${escapeHtml(item.user || 'Dirk')}</span></td>
+                        <td>${action}</td>
+                    </tr>`;
+                }).join('')}</tbody>
+            </table></div>`;
         }
 
         function renderMonthlyTable(data) {
             const tbody = document.querySelector('#monthly-table tbody');
-            tbody.innerHTML = '';
-            Object.keys(data).sort().reverse().forEach(m => {
-                const catDetails = Object.entries(data[m].cats).map(([c, v]) => `${c}: €${v.toFixed(2)}`).join('<br>');
-                tbody.innerHTML += `<tr><td>${m}</td><td style="font-size:12px">${catDetails}</td><td class="total-row">€ ${data[m].total.toFixed(2)}</td></tr>`;
-            });
+            tbody.innerHTML = Object.keys(data).sort().reverse().map(month => {
+                const values = data[month];
+                const balance = values.incomeTotal - values.expenseTotal;
+                return `<tr>
+                    <td>${escapeHtml(monthLabel(month))}</td>
+                    <td>${euro(values.incomeTotal)}</td>
+                    <td>${euro(values.expenseTotal)}</td>
+                    <td class="${balance >= 0 ? 'positive' : 'negative'}">${euro(balance, true)}</td>
+                </tr>`;
+            }).join('');
         }
 
-        function renderYearlyTable(data) {
+        function renderYearlyTable(data, monthlyData) {
             const tbody = document.querySelector('#yearly-table tbody');
-            tbody.innerHTML = '';
-            Object.keys(data).sort().reverse().forEach(y => {
-                Object.entries(data[y]).forEach(([c, v]) => {
-                    tbody.innerHTML += `<tr><td>${y}</td><td>${c}</td><td>€ ${v.toFixed(2)}</td></tr>`;
-                });
-            });
+            tbody.innerHTML = Object.keys(data).sort().reverse().flatMap(year =>
+                Object.entries(data[year]).sort(([a], [b]) => a.localeCompare(b)).map(([category, amount]) => {
+                    const underlyingItems = Object.entries(monthlyData)
+                        .filter(([month]) => month.startsWith(`${year}-`))
+                        .flatMap(([, values]) => values.expenseItems)
+                        .filter(item => (item.category || 'Onbekend') === category)
+                        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+                    const itemsByMonth = {};
+                    underlyingItems.forEach(item => {
+                        const month = isValidMonth(item.date) ? item.date : dateToMonth(item.date);
+                        const monthKey = month || 'Onbekende maand';
+                        if (!itemsByMonth[monthKey]) itemsByMonth[monthKey] = [];
+                        itemsByMonth[monthKey].push(item);
+                    });
+
+                    const monthSections = Object.keys(itemsByMonth).sort().reverse().map((month, monthIndex) => {
+                        const monthItems = itemsByMonth[month];
+                        const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+                        const detailRows = monthItems.map(item => `
+                            <tr>
+                                <td>${escapeHtml(item.date || '-')}</td>
+                                <td>${escapeHtml(item.description || '-')} ${item.recurring ? '<span class="badge">Maandelijks</span>' : ''}</td>
+                                <td>${escapeHtml(item.user || 'Dirk')}</td>
+                                <td>${euro(item.amount)}</td>
+                            </tr>`).join('');
+                        return `
+                            <details class="yearly-month-details" ${monthIndex === 0 ? 'open' : ''}>
+                                <summary><span>${escapeHtml(monthLabel(month))}</span><span>${euro(monthTotal)}</span></summary>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>Datum / maand</th><th>Beschrijving</th><th>Door</th><th>Bedrag</th></tr></thead>
+                                        <tbody>${detailRows}</tbody>
+                                    </table>
+                                </div>
+                            </details>`;
+                    }).join('');
+
+                    return `
+                        <tr>
+                            <td>${escapeHtml(year)}</td>
+                            <td><button type="button" class="category-link" data-yearly-details aria-expanded="false" data-category-label="${escapeHtml(category)}">▶ ${escapeHtml(category)}</button></td>
+                            <td>${euro(amount)}</td>
+                        </tr>
+                        <tr class="yearly-detail-row hidden">
+                            <td colspan="3">
+                                ${monthSections}
+                            </td>
+                        </tr>`;
+                })
+            ).join('');
+        }
+
+        function renderRecurringList() {
+            const container = document.getElementById('recurring-list');
+            const currentMonth = currentMonthString();
+            const allItems = [
+                ...recurringExpenses.map(item => ({ ...item, recurringType: 'expense' })),
+                ...recurringIncomes.map(item => ({ ...item, recurringType: 'income' }))
+            ];
+            const supersededIds = new Set(allItems.map(item => item.previousPeriodId).filter(Boolean));
+            const activeItems = allItems
+             .filter(item => !supersededIds.has(item.id))
+             .filter(item => isValidMonth(item.startMonth) && (!item.endMonth || item.endMonth >= currentMonth))
+             .sort((a, b) => (a.recurringType + a.description).localeCompare(b.recurringType + b.description));
+
+            if (!activeItems.length) {
+                container.innerHTML = '<p class="help">Er zijn nog geen actieve vaste posten.</p>';
+                return;
+            }
+
+            container.innerHTML = activeItems.map(item => {
+                const typeLabel = item.recurringType === 'expense' ? 'Uitgave' : 'Inkomen';
+                const period = item.endMonth
+                    ? `van ${monthLabel(item.startMonth)} t.e.m. ${monthLabel(item.endMonth)}`
+                    : `vanaf ${monthLabel(item.startMonth)}`;
+                return `<div class="recurring-item">
+                    <div class="recurring-item-header">
+                        <div><strong>${escapeHtml(item.description || '-')}</strong><span class="badge">${typeLabel}</span><br><span class="help">${escapeHtml(item.category || 'Geen categorie')} · ${escapeHtml(item.user || 'Dirk')} · ${escapeHtml(period)}</span></div>
+                        <strong>${euro(item.amount)} / maand</strong>
+                    </div>
+                    <div class="recurring-actions">
+                        <button type="button" class="small" data-recurring-action="change" data-type="${item.recurringType}" data-id="${escapeHtml(item.id)}">Bedrag wijzigen</button>
+                        <button type="button" class="small secondary" data-recurring-action="stop" data-type="${item.recurringType}" data-id="${escapeHtml(item.id)}">Stopzetten</button>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function renderBarChart(data) {
@@ -368,106 +1117,79 @@
             const legend = document.getElementById('legend');
             chart.innerHTML = '';
             legend.innerHTML = '';
-
-            const last6Months = Object.keys(data).sort().slice(-6);
-            if(last6Months.length === 0) {
+            legend.style.display = 'none';
+            const monthsWithExpenses = Object.keys(data).filter(month => data[month].expenseTotal > 0).sort();
+            const last6Months = monthsWithExpenses.slice(-6);
+            if (last6Months.length === 0) {
                 chart.style.display = 'none';
                 return;
             }
             chart.style.display = 'flex';
-            
-            const maxVal = Math.max(...last6Months.map(m => data[m].total), 100);
+            const maxVal = Math.max(...last6Months.map(month => data[month].expenseTotal), 100);
 
-            categories.forEach((cat, i) => {
-                legend.innerHTML += `<div class="legend-item"><div class="color-box" style="background:${colors[i % colors.length]}"></div>${cat}</div>`;
-            });
-
-            last6Months.forEach(m => {
+            last6Months.forEach(month => {
                 const group = document.createElement('div');
                 group.className = 'bar-group';
-                
-                Object.entries(data[m].cats).forEach(([cat, val]) => {
-                    const h = (val / maxVal) * 230; 
-                    const segment = document.createElement('div');
-                    segment.className = 'bar-segment';
-                    segment.style.height = h + 'px';
-                    segment.style.background = colors[categories.indexOf(cat) % colors.length];
-                    segment.setAttribute('data-label', `${cat}: €${val.toFixed(2)}`);
-                    group.appendChild(segment);
-                });
-
-                group.innerHTML += `<div class="bar-total">€${data[m].total.toFixed(0)}</div>`;
-                group.innerHTML += `<div class="bar-label">${m}</div>`;
+                const segment = document.createElement('div');
+                segment.className = 'bar-segment';
+                segment.style.height = `${(data[month].expenseTotal / maxVal) * 230}px`;
+                segment.style.background = '#5b8db8';
+                segment.style.borderRadius = '5px 5px 0 0';
+                segment.setAttribute('data-label', `Totaal: ${euro(data[month].expenseTotal)}`);
+                group.appendChild(segment);
+                group.insertAdjacentHTML('beforeend', `<div class="bar-total">${euro(data[month].expenseTotal)}</div><div class="bar-label">${escapeHtml(month)}</div>`);
                 chart.appendChild(group);
             });
         }
 
         function renderEvolutionChart(monthlyData) {
-            const canvasEl = document.getElementById('evolutionChart');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
+            const canvas = document.getElementById('evolutionChart');
+            const filter = document.getElementById('evolution-category-filter');
+            if (!canvas || !filter || typeof Chart === 'undefined') return;
             const sortedMonths = Object.keys(monthlyData).sort();
-            
-            if (sortedMonths.length === 0) return;
-
-            const datasets = categories.map((cat, index) => {
-                return {
-                    label: cat,
-                    data: sortedMonths.map(month => monthlyData[month].cats[cat] || 0),
-                    borderColor: colors[index % colors.length],
-                    backgroundColor: colors[index % colors.length],
-                    borderWidth: 2,
-                    tension: 0.3,
-                    fill: false,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                };
-            });
-
             if (evolutionChartInstance) {
                 evolutionChartInstance.destroy();
+                evolutionChartInstance = null;
+            }
+            if (!sortedMonths.length) return;
+
+            const chartCategories = [...new Set(sortedMonths.flatMap(month => Object.keys(monthlyData[month].expenseCats)))];
+            if (!chartCategories.length) {
+                filter.innerHTML = '<option value="">Nog geen categorieën</option>';
+                filter.disabled = true;
+                return;
             }
 
-            evolutionChartInstance = new Chart(ctx, {
+            filter.disabled = false;
+            if (!chartCategories.includes(evolutionSelectedCategory)) evolutionSelectedCategory = chartCategories[0];
+            filter.innerHTML = chartCategories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+            filter.value = evolutionSelectedCategory;
+
+            const selectedIndex = Math.max(0, chartCategories.indexOf(evolutionSelectedCategory));
+            const datasets = [{
+                label: evolutionSelectedCategory,
+                data: sortedMonths.map(month => monthlyData[month].expenseCats[evolutionSelectedCategory] || 0),
+                borderColor: colors[selectedIndex % colors.length],
+                backgroundColor: colors[selectedIndex % colors.length],
+                borderWidth: 2,
+                tension: 0.3,
+                fill: false,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }];
+
+            evolutionChartInstance = new Chart(canvas.getContext('2d'), {
                 type: 'line',
-                data: {
-                    labels: sortedMonths,
-                    datasets: datasets
-                },
+                data: { labels: sortedMonths, datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
-                    },
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 20,
-                                usePointStyle: true
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) label += ': ';
-                                    if (context.parsed.y !== null) label += '€ ' + context.parsed.y.toFixed(2);
-                                    return label;
-                                }
-                            }
-                        }
+                        legend: { display: false },
+                        tooltip: { callbacks: { label(context) { return `${context.dataset.label || ''}: ${euro(context.parsed.y)}`; } } }
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) { return '€ ' + value; }
-                            }
-                        }
-                    }
+                    scales: { y: { beginAtZero: true, ticks: { callback(value) { return `€ ${value}`; } } } }
                 }
             });
         }
