@@ -98,6 +98,15 @@
     </style>
 </head>
 <body>
+<style>[hidden]{display:none!important}.auth-box{max-width:420px;margin:6vh auto;padding:24px;border-radius:12px;border:1px solid #d1d5db;background:#fff;color:#1f2937}.auth-box h1{font-size:1.55rem;margin:0 0 16px}.auth-box label{display:block;font-weight:600;margin:12px 0 5px}.auth-box input{width:100%;padding:12px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px}.auth-box button,#secure-logout{padding:10px 14px;border:0;border-radius:7px;background:#3498db;color:#fff;font-weight:700;cursor:pointer}.auth-box button{width:100%;margin-top:16px}.auth-box button:disabled{opacity:.55}.auth-box p{min-height:1.5em;margin:10px 0 0}.dark .auth-box{background:#292524;color:#f5f5f4}.dark .auth-box input{background:#44403c;color:#fff}</style>
+<section class="auth-box" id="secure-login" aria-labelledby="secure-title"><h1 id="secure-title">Mijn Huishoudboekje</h1>
+<form id="secure-form" hidden><label for="secure-email">Gebruikersnaam of e-mailadres</label><input id="secure-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="secure-password">Wachtwoord</label><input id="secure-password" type="password" autocomplete="current-password" required>
+<button id="secure-login-button" type="submit">Aanmelden</button></form>
+<p id="secure-status" role="status" aria-live="polite">Aanmelding controleren…</p>
+<button id="secure-retry" type="button" hidden>Opnieuw proberen</button><button id="secure-other-user" type="button" hidden>Afmelden</button>
+<noscript>Schakel JavaScript in om aan te melden.</noscript></section>
+<div id="secure-app" hidden inert><div style="text-align:right;margin-bottom:12px"><button type="button" id="secure-logout">Afmelden</button></div>
 
     <h1>Mijn Huishoudboekje</h1>
 
@@ -305,9 +314,11 @@
         </form>
     </dialog>
 
+    </div>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, push, remove, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         // Bestaande Firebase-configuratie: ongewijzigd.
         const firebaseConfig = {
@@ -321,7 +332,7 @@
             measurementId: "G-E3XWXRJMVQ"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig, "huishoudboekje");
         const db = getDatabase(app);
 
         // Bestaande paden blijven ongewijzigd.
@@ -351,8 +362,9 @@
         document.getElementById('income-date').value = todayString();
         document.getElementById('recurring-start').value = currentMonthString();
 
+        function startData() {
         // 1. Bestaande categorie-logica en hetzelfde categories-pad blijven behouden.
-        onValue(categoriesRef, (snapshot) => {
+        watchSecure(categoriesRef, (snapshot) => {
             const data = snapshot.val();
             if (data && Array.isArray(data)) {
                 categories = data;
@@ -361,29 +373,31 @@
             }
             updateDropdowns();
             renderAll();
-        }, showDatabaseError);
+        });
 
         // 2. Bestaande expenses worden alleen gelezen; records blijven exact in hun huidige vorm bruikbaar.
-        onValue(expensesRef, (snapshot) => {
+        watchSecure(expensesRef, (snapshot) => {
             expenses = snapshotToArray(snapshot.val());
             renderAll();
-        }, showDatabaseError);
+        });
 
         // 3. Nieuwe nodes worden onafhankelijk ingelezen.
-        onValue(incomesRef, (snapshot) => {
+        watchSecure(incomesRef, (snapshot) => {
             incomes = snapshotToArray(snapshot.val());
             renderAll();
-        }, showDatabaseError);
+        });
 
-        onValue(recurringExpensesRef, (snapshot) => {
+        watchSecure(recurringExpensesRef, (snapshot) => {
             recurringExpenses = snapshotToArray(snapshot.val());
             renderAll();
-        }, showDatabaseError);
+        });
 
-        onValue(recurringIncomesRef, (snapshot) => {
+        watchSecure(recurringIncomesRef, (snapshot) => {
             recurringIncomes = snapshotToArray(snapshot.val());
             renderAll();
-        }, showDatabaseError);
+        });
+
+        }
 
         function snapshotToArray(data) {
             if (!data || typeof data !== 'object') return [];
@@ -1193,6 +1207,88 @@
                 }
             });
         }
+
+        // Firebase Auth gates the UI. Database access is enforced separately by UID-specific server rules.
+        const auth = getAuth(app);
+        const permittedUid = "knoJffkJ3gc9yY7ehlA2Uleqzmy2";
+        const loginAlias = {"username":"huishoudboekje","email":"huishoudboekje@login.apps-26402.invalid"};
+        const gate = document.getElementById('secure-login');
+        const appView = document.getElementById('secure-app');
+        const loginForm = document.getElementById('secure-form');
+        const loginButton = document.getElementById('secure-login-button');
+        const status = document.getElementById('secure-status');
+        const otherUser = document.getElementById('secure-other-user');
+        const retryButton = document.getElementById('secure-retry');
+        let dataReady = false, startedUid = null, unsubscribers = [];
+        const loadedPaths = new Set();
+        function stopData() {
+            dataReady = false;
+            for (const unsubscribe of unsubscribers.splice(0)) unsubscribe();
+            loadedPaths.clear();
+            appView.hidden = true; appView.inert = true;
+        }
+        function showGate(message, canLogin, canRetry = false) {
+            appView.hidden = true; appView.inert = true;
+            gate.hidden = false; status.textContent = message;
+            loginForm.hidden = !canLogin;
+            otherUser.hidden = canLogin || !auth.currentUser;
+            retryButton.hidden = !canRetry;
+        }
+        function watchSecure(path, callback) {
+            const unsubscribe = onValue(path, snapshot => {
+                if (auth.currentUser?.uid !== permittedUid || startedUid !== permittedUid) return;
+                try {
+                    callback(snapshot);
+                    loadedPaths.add(path.toString());
+                    if (loadedPaths.size === 5 && !dataReady) {
+                        dataReady = true; gate.hidden = true;
+                        appView.hidden = false; appView.inert = false;
+                        renderAll();
+                    }
+                } catch (error) {
+                    console.error('Gegevens laden mislukt', error);
+                    stopData(); startedUid = null;
+                    showGate('De gegevens konden niet veilig geladen worden. Probeer opnieuw.', false, true);
+                }
+            }, error => {
+                console.error('Databasetoegang geweigerd', error);
+                stopData(); startedUid = null;
+                showGate('Geen toegang tot de gegevens, of de verbinding is onderbroken.', false, true);
+            });
+            unsubscribers.push(unsubscribe);
+        }
+        async function leave() {
+            stopData(); showGate('Afmelden…', false);
+            try { await signOut(auth); location.reload(); }
+            catch { showGate('Afmelden is niet gelukt. Probeer opnieuw.', false, true); }
+        }
+        document.getElementById('secure-logout').addEventListener('click', leave);
+        otherUser.addEventListener('click', leave);
+        retryButton.addEventListener('click', () => location.reload());
+        loginForm.addEventListener('submit', async event => {
+            event.preventDefault(); loginButton.disabled = true;
+            status.textContent = 'Aanmelden…';
+            const entered = document.getElementById('secure-email').value.trim();
+            const email = entered.includes('@') ? entered : entered.toLowerCase() === loginAlias.username ? loginAlias.email : '';
+            const passwordField = document.getElementById('secure-password');
+            try {
+                if (!email) throw new Error('invalid-login');
+                await signInWithEmailAndPassword(auth, email, passwordField.value);
+            } catch {
+                status.textContent = 'Aanmelden is niet gelukt. Controleer je gebruikersnaam en wachtwoord.';
+            } finally { passwordField.value = ''; loginButton.disabled = false; }
+        });
+        onAuthStateChanged(auth, user => {
+            if (startedUid && user?.uid !== startedUid) {
+                stopData(); location.reload(); return;
+            }
+            if (!user) { showGate('Meld je aan om verder te gaan.', true); return; }
+            if (user.uid !== permittedUid) { showGate('Dit account heeft geen toegang tot deze app.', false); return; }
+            if (startedUid) return;
+            startedUid = user.uid; showGate('Gegevens laden…', false);
+            startData();
+        }, () => showGate('Aanmelding controleren is niet gelukt. Probeer opnieuw.', false, true));
     </script>
 </body>
 </html>
+
